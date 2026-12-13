@@ -1,4 +1,5 @@
 import {strToU8, zlibSync} from 'fflate';
+import {positionPanels} from './chart.js';
 
 // Follow the boundaries of connected ink regions. Adjacent collinear
 // edges collapse into one line. Even-odd filling preserves holes in letters.
@@ -65,30 +66,63 @@ function stream(content){
  const deflated=zlibSync(strToU8(content),{level:6});
  return ['<< /Length '+deflated.length+' /Filter /FlateDecode >>\nstream\n',deflated,'\nendstream'];
 }
-export function pageStream(p,vector){
- return stream('q\n'+vector+textLayer(p.lines)+'Q\n');
+export function chartStream({image,lines,...panel}){
+ return {...panel,stream:stream('q\n'+trace(image)+textLayer(lines)+'Q\n')};
 }
-export function onePage(pages,streams){
- const width=pages.reduce((n,p)=>n+p.width*1265/p.height,0);
- const scale=Math.min(.64,14380/(width+52));
- const W=fmt((width+52)*scale),H=fmt(1348*scale);
+
+// Draw clocks as searchable vector text. This also restores split clock
+// labels when a major time rule falls on the former page boundary.
+function furniture(placed,width,height){
+ let out='0.08 0.11 0.15 rg\n';
+ const first=placed[0];
+ for(const panel of placed){
+   if(!panel.rebuildClock)continue;
+   const {origin,scale,plotStart,right}=panel;
+   const left=origin+plotStart*scale;
+   out+='.87 .89 .91 rg '+fmt(left)+' 0 '+fmt((right-plotStart)*scale)+' 20 re f\n';
+ }
+ for(const panel of placed){
+   const {origin,scale,ticks}=panel;
+   for(const tick of ticks){
+     const x=origin+scale*(tick.x+.5);
+     if(x<first.plotStart||x>width)continue;
+     const pos=Math.max(first.plotStart+2,Math.min(width-39,x-18.77));
+     out+='0.08 0.11 0.15 rg BT /F 15 Tf 1 0 0 -1 '+fmt(pos)+' 15 Tm ('+esc(tick.text)+') Tj ET\n';
+   }
+ }
+ // One continuous band per section, without repeated page headings.
+ const textWidths={Medications:5.335,Gases:2.834,Intake:2.724,Monitors:3.834};
+ function heading(b,left,right){
+   const x=(left+right-textWidths[b.name]*16)/2;
+   out+='0 g '+fmt(left)+' '+b.y+' '+fmt(right-left)+' 21 re f\n';
+   out+='1 g BT /F 16 Tf 1 0 0 -1 '+fmt(x)+' '+(b.y+16)+' Tm ('+b.name+') Tj ET\n';
+ }
+ if(placed.every(panel=>panel.rebuildBands)){
+   for(const b of first.bands)heading(b,0,width);
+ }else{
+   for(const p of placed)if(p.rebuildBands)
+     for(const b of p.bands)heading(b,p.origin+p.start*p.scale,p.origin+p.right*p.scale);
+ }
+ out+='0 0 0 RG 1 w 0 0 '+fmt(width)+' '+height+' re S\n';
+ return out;
+}
+export function onePage(panels){
+ const {placed,width,height}=positionPanels(panels);
+ const scale=Math.min(.64,14380/width);
+ const W=fmt(width*scale),H=fmt(height*scale);
+ const contents=[];
+ for(const panel of placed){
+   contents.push(stream('q '+fmt(scale*panel.scale)+' 0 0 -'+fmt(scale)+' '+fmt(panel.origin*scale)+' '+H+' cm\n'));
+   contents.push(panel.stream,stream('Q\n'));
+ }
+ contents.push(stream('q '+fmt(scale)+' 0 0 -'+fmt(scale)+' 0 '+H+' cm\n'+furniture(placed,width,height)+'Q\n'));
  const objects=[
  ['<< /Type /Catalog /Pages 2 0 R >>'],
  ['<< /Type /Pages /Count 1 /Kids [3 0 R] >>'],
- ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F 4 0 R >> >> /Contents [5 0 R '+pages.map((_,i)=>(i*2+6)+' 0 R '+(i*2+7)+' 0 R').join(' ')+'] >>'],
+ ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F 4 0 R >> >> /Contents ['+contents.map((_,i)=>(i+5)+' 0 R').join(' ')+'] >>'],
  ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'],
- stream('q '+scale+' 0 0 '+scale+' 0 0 cm 0.06 0.16 0.27 rg BT /F 15 Tf 26 1316 Td (ANAESTHETIC RECORD     /     '+pages.length+' source pages     /     Traced copy with unverified OCR - check original before use) Tj ET Q\n')
+ ...contents
  ];
- let offset=26;
- for(const [i,p] of pages.entries()){
-   const a=scale*1265/p.height;
-   // A separate graphics state is restored before each new coordinate system.
-   objects.push(stream((i?'Q\n':'')+'q '+fmt(a)+' 0 0 -'+fmt(a)+' '+fmt(offset*scale)+' '+fmt(1291*scale)+' cm\n'));
-   objects.push(streams[i]);
-   offset+=p.width*1265/p.height;
- }
- objects.push(stream('Q\n'));
- objects[2][0]=objects[2][0].replace(' R] >>',' R '+objects.length+' 0 R] >>');
  const chunks=[],offsets=[];let size=0;
  const add=c=>{const b=typeof c==='string'?strToU8(c):c;chunks.push(b);size+=b.length};
  add('%PDF-1.7\n%âãÏÓ\n');

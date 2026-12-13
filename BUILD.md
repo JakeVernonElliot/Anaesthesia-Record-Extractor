@@ -18,6 +18,7 @@ Open dist/Traceform.html locally. The build bundles the dependencies, model and 
 - src/ocr.js and src/worker.js run Tesseract in a disposable worker.
 - src/analyse.js, src/numbers.js and src/graph.js recognise the form, digit masks, time grid, coloured strips and plotted observations.
 - src/record.js joins continuation rows and creates the research object and Markdown.
+- src/chart.js isolates chart pixels and text, removes printer margins and aligns continuation pages to a common time scale.
 - src/pdf.js follows coloured ink boundaries into filled paths and places searchable text on a single sheet.
 - src/app.js handles file selection, review, cancellation, reset and downloads. Patient text is rendered as text, never as HTML.
 

@@ -75,7 +75,7 @@ async function start(files){
      if(active!==job)return;
      if(n===doc.numPages){
        progress('Preparing exports','Assembling the selected files',.99);
-       worker.postMessage({end:true});return;
+       worker.postMessage({end:true,vector:chosen.includes('pdf')});return;
      }
      n++;
      const page=await doc.getPage(n);
@@ -96,6 +96,10 @@ async function start(files){
        if(m.error)return fail(m.error);
        if(m.stage)return progress(m.stage,'Page '+n+' of '+doc.numPages,(n-.22)/doc.numPages);
        if(m.done)return await next();
+       if(m.pdfError){
+         chosen=chosen.filter(k=>k!=='pdf');
+         if(!chosen.length)return fail('PDF unavailable. '+m.pdfError);
+       }
        worker.terminate();task.destroy();outputs=m;showResults();active=null;
      }catch{fail('Could not finish this record. Check the PDF and available memory.')}
    };
@@ -118,6 +122,8 @@ function download(key){
 $('save').onclick=()=>download();
 function showResults(){
  const r=outputs.record;
+ $('pdfError').hidden=!outputs.pdfError;
+ $('pdfError').textContent=outputs.pdfError?'PDF unavailable. '+outputs.pdfError+' You can still save the other selected files.':'';
  document.body.classList.add('ready');$('home').hidden=true;$('results').hidden=false;
  $('stats').textContent=[r.pages.length+(r.pages.length===1?' page':' pages'),r.medications.length+' medication rows',r.monitors.reduce((n,m)=>n+m.readings.length,0)+' monitor readings',r.actions.length+' actions'].join('  ·  ');
  $('save').lastChild.textContent=chosen.length>1?'Save all as ZIP':'Save '+chosen[0].toUpperCase();

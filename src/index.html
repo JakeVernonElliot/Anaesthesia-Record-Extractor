@@ -40,7 +40,7 @@
 <p id="error" role="alert" hidden></p>
 <div class="outputs"><h2>Output files</h2><span id="count">3 selected</span></div>
 <div class="list">
-<label><span class="tile coral"><i data-lucide="file-text"></i></span><span><b>Compiled record <small>PDF</small></b>A searchable, single-page vector tracing of the original record.</span><input type="checkbox" value="pdf" checked></label>
+<label><span class="tile coral"><i data-lucide="file-text"></i></span><span><b>Compiled record <small>PDF</small></b>One continuous, searchable chart with the legend and case times.</span><input type="checkbox" value="pdf" checked></label>
 <label><span class="tile teal"><i data-lucide="braces"></i></span><span><b>Research data <small>JSON</small></b>Structured fields, observations, chart estimates and source images.</span><input type="checkbox" value="json" checked></label>
 <label><span class="tile iris"><i data-lucide="notepad-text"></i></span><span><b>Revision summary <small>MD</small></b>A stage-by-stage summary of the recorded anaesthetic care.</span><input type="checkbox" value="md" checked></label>
 </div>
@@ -49,6 +49,7 @@
 <div class="flex"><h1>Review record</h1><button id="reset"><i data-lucide="rotate-ccw"></i>New record</button></div>
 <p id="stats" class="sub"></p>
 <div class="notice"><i data-lucide="triangle-alert"></i><span>Verify all readings against the source. OCR and graph estimates can be wrong. Exports may contain identifying details.</span></div>
+<p id="pdfError" role="alert" class="notice" hidden></p>
 <div class="flex actions"><button class="primary" id="save"><i data-lucide="download"></i>Save selected files</button><div id="individual"></div></div>
 <details id="warnings"><summary></summary><ul></ul></details>
 <div class="review">
@@ -69,7 +70,7 @@
 <h3>Process one case at a time</h3>
 <p>Select the files you want, then drop a PDF or use Choose PDF. Keep all pages in print order. Traceform recognises the SH Anaesthesia Record layout. Other layouts receive basic OCR only.</p>
 <h3>Check before use</h3>
-<p>Compare the results with the cropped source. The PDF traces the printed shapes and adds a searchable text layer. Tracing can change small details. The research file includes the source images, extracted text and chart positions. Overlapping gas values may be unreadable. Chart times and graph readings are estimates.</p>
+<p>Compare the results with the cropped source. The PDF joins the chart pages and excludes the record header, personnel, actions and comments. It traces the printed shapes and adds a searchable text layer. Tracing can change small details. The research file includes the source images, extracted text and chart positions. Overlapping gas values may be unreadable. Chart times and graph readings are estimates.</p>
 <p>The Markdown summary is an editable study aid. Changes to it affect only the MD export. This tool has not been clinically validated.</p>
 <h3>Keep records private</h3>
 <p>Open this file locally in a current desktop Chrome or Edge browser. No server, account or internet connection is needed. Use a trusted, extension-free browser offline. Save to a secure local folder outside cloud sync. Exports are unencrypted and may include identifiers.</p>

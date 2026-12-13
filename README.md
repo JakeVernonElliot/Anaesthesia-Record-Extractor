@@ -21,7 +21,11 @@ Traceform converts an image-only SH Anaesthesia Record printout into a searchabl
 
 ## Read the outputs
 
-**Compiled-record.pdf** places cropped pages edge to edge in print order on a custom-width sheet. Open at actual size or zoom in and pan. The visible shapes are traced vector outlines, with a separate searchable text layer. The source is an image. Tracing cannot recover detail lost during printing. Fine strokes and colours may change, and searches depend on recognition quality. Repeated page headers are retained.
+**Compiled-record.pdf** is one searchable, custom-width chart. It keeps the clock row, names and totals, medications, gases, intake, monitors, plots, legend and case times. The record header, personnel, actions and comments are omitted from both the visible chart and the searchable text. This change applies only to the PDF.
+
+Traceform removes the printer margins between chart pages and aligns the time columns to the same quarter-hour scale. It does not fill gaps in the recorded observations. If the app cannot locate a labelled chart or detects mismatched chart rows or times, it reports a PDF error. You can still save the other selected files.
+
+Zoom in and check the chart against the original, especially the times and values near each join. The PDF uses traced vector outlines, searchable OCR text and reconstructed headings and clock labels where recognised. Tracing cannot recover detail lost during printing. Fine strokes and colours may change, and OCR can misread values.
 
 **Research-data.json** is one JSON object per case. The following fields are useful for analysis.
 
