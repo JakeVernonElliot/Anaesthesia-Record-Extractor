@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; script-src 'sha256-HASH' 'wasm-unsafe-eval'; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Traceform · Anaesthetic records</title>
+<style>CSS</style>
+</head>
+<body spellcheck="false" translate="no">
+<header><div class="brand"><i data-lucide="activity"></i>Traceform</div><span class="brandlabel">Anaesthetic records</span><div class="offline">Offline</div><button id="help"><i data-lucide="circle-help"></i>Help</button></header>
+<main>
+<section id="home">
+<h1>Process a record</h1>
+<p class="sub">Turn an anaesthetic record into a searchable PDF, structured data and a revision summary.</p>
+<div id="drop">
+<div id="intro">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 160 138" fill="white" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+<g transform="rotate(-16 68 70)"><rect x="19" y="12" width="86" height="94" rx="10" fill="#e8f1ff"/></g>
+<rect x="33" y="6" width="86" height="105" rx="10"/>
+<path d="M61 22h57l25 25v73q0 10-10 10H61q-10 0-10-10V32q0-10 10-10Z"/>
+<path d="M118 23v20q0 4 4 4h20"/>
+<path d="M70 68h15l7-23 10 42 6-19h14" stroke-width="5"/>
+<path d="M70 97h53m-53 10h53m-53 10h31" stroke-width="3"/>
+</svg>
+</div>
+<h2>Drop an anaesthetic PDF here</h2>
+<button class="primary" id="choose"><i data-lucide="folder"></i>Choose PDF</button>
+<input id="file" type="file" accept=".pdf,application/pdf" hidden>
+<p id="hint">One record at a time <span>·</span> Multiple pages supported</p>
+</div>
+<div id="working" hidden>
+<i data-lucide="scan-line"></i><h2 id="busyTitle">Reading PDF</h2>
+<p id="progressText" aria-live="polite"></p><progress max="1" value="0"></progress>
+<button id="cancel">Cancel</button>
+</div>
+</div>
+<p id="error" role="alert" hidden></p>
+<div class="outputs"><h2>Output files</h2><span id="count">3 selected</span></div>
+<div class="list">
+<label><span class="tile coral"><i data-lucide="file-text"></i></span><span><b>Compiled record <small>PDF</small></b>A searchable, single-page vector tracing of the original record.</span><input type="checkbox" value="pdf" checked></label>
+<label><span class="tile teal"><i data-lucide="braces"></i></span><span><b>Research data <small>JSON</small></b>Structured fields, observations, chart estimates and source images.</span><input type="checkbox" value="json" checked></label>
+<label><span class="tile iris"><i data-lucide="notepad-text"></i></span><span><b>Revision summary <small>MD</small></b>A stage-by-stage summary of the recorded anaesthetic care.</span><input type="checkbox" value="md" checked></label>
+</div>
+</section>
+<section id="results" hidden>
+<div class="flex"><h1>Review record</h1><button id="reset"><i data-lucide="rotate-ccw"></i>New record</button></div>
+<p id="stats" class="sub"></p>
+<div class="notice"><i data-lucide="triangle-alert"></i><span>Verify all readings against the source. OCR and graph estimates can be wrong. Exports may contain identifying details.</span></div>
+<div class="flex actions"><button class="primary" id="save"><i data-lucide="download"></i>Save selected files</button><div id="individual"></div></div>
+<details id="warnings"><summary></summary><ul></ul></details>
+<div class="review">
+<div class="panel">
+<div class="tools"><select id="page" aria-label="Source page"></select><button id="zoom" aria-label="Toggle source zoom"><i data-lucide="zoom-in"></i></button></div>
+<div class="imagebox"><img id="source" alt="Original cropped printout"></div>
+</div>
+<div class="panel">
+<div class="tools"><select id="category" aria-label="Review category"></select><span id="editInfo"></span></div>
+<div id="entries"></div><textarea id="notes" aria-label="Markdown summary" autocomplete="off" autocorrect="off" spellcheck="false" hidden></textarea>
+</div>
+</div>
+</section>
+<footer><i data-lucide="lock-keyhole"></i>Files are processed on this device and never uploaded.</footer>
+</main>
+<dialog id="guide">
+<div class="flex"><h2>Using Traceform</h2><button id="close" aria-label="Close"><i data-lucide="x"></i></button></div>
+<h3>Process one case at a time</h3>
+<p>Select the files you want, then drop a PDF or use Choose PDF. Keep all pages in print order. Traceform recognises the SH Anaesthesia Record layout. Other layouts receive basic OCR only.</p>
+<h3>Check before use</h3>
+<p>Compare the results with the cropped source. The PDF traces the printed shapes and adds a searchable text layer. Tracing can change small details. The research file includes the source images, extracted text and chart positions. Overlapping gas values may be unreadable. Chart times and graph readings are estimates.</p>
+<p>The Markdown summary is an editable study aid. Changes to it affect only the MD export. This tool has not been clinically validated.</p>
+<h3>Keep records private</h3>
+<p>Open this file locally in a current desktop Chrome or Edge browser. No server, account or internet connection is needed. Use a trusted, extension-free browser offline. Save to a secure local folder outside cloud sync. Exports are unencrypted and may include identifiers.</p>
+<p>New record clears the current workspace. Closing the tab ends the session. Downloaded files remain on disk.</p>
+<details><summary>Open-source licences</summary><pre>LICENSES</pre></details>
+</dialog>
+<script>CODE</script>
+</body>
+</html>

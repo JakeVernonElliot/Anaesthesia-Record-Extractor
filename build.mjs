@@ -1,0 +1,15 @@
+import {build} from 'esbuild';
+import {readFileSync as read,writeFileSync,mkdirSync} from 'node:fs';
+import {deflateSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+const file=p=>read(p,'utf8'),nm='node_modules/',core=nm+'tesseract.js-core/tesseract-core-simd-lstm';
+const model=read(process.env.TESSDATA_FILE||'/usr/share/tesseract-ocr/5/tessdata/eng.traineddata');
+const compile=async entry=>(await build({entryPoints:[entry],bundle:true,write:false,minify:true,target:'es2023',format:'iife',legalComments:'none',define:{'import.meta.url':'"file:///Traceform.html"'}})).outputFiles[0].text;
+const worker=file(core+'.js')+'\nconst WASM="'+read(core+'.wasm').toString('base64')+'",MODEL="'+deflateSync(model).toString('base64')+'";\n'+await compile('src/worker.js');
+const code=('const WORKER_CODE='+JSON.stringify(worker)+';\n'+await compile('src/app.js')).replace(/<\/script/gi,'<\\/script').replaceAll('\r\n','\n');
+const hash=createHash('sha256').update(code).digest('base64');
+const css=file('src/style.css').replace('FONT',read(nm+'@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64'));
+const licenses='English tessdata_fast · Copyright Hewlett Packard Company and Google Inc. · Apache License 2.0\n'+['pdfjs-dist','tesseract.js-core','fflate','lucide','@fontsource-variable/inter'].map(p=>p+'\n'+file(nm+p+'/LICENSE')).join('\n');
+const html=file('src/index.html').replace('CSS',()=>css).replace('HASH',hash).replace('LICENSES',()=>licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')).replace('CODE',()=>code);
+mkdirSync('dist',{recursive:true});
+writeFileSync('dist/Traceform.html',html);console.log('Traceform.html',html.length);
