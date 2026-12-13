@@ -30,16 +30,24 @@ function selection(){
  $('choose').disabled=!chosen.length;
  $('hint').textContent=chosen.length?'One record at a time  ·  Multiple pages supported':'Select at least one output file below';
 }
+// A file can be the very first interaction, before any checkbox changes.
+selection();
 checks.forEach(c=>c.onchange=selection);
 $('help').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
 $('reset').onclick=$('cancel').onclick=reset;
-$('intro').onclick=()=>{if(chosen.length)$('file').click()};
+$('intro').onclick=e=>{
+ if(e.target!==$('file')&&chosen.length)$('file').click();
+};
 $('file').onchange=e=>start(e.target.files);
 for(const event of ['dragover','drop','dragleave'])window.addEventListener(event,e=>{
  e.preventDefault();
  $('drop').classList.toggle('over',event==='dragover'&&!active);
- if(event==='drop'&&!active&&!outputs)start(e.dataTransfer.files);
+ if(event==='drop'&&!active&&!outputs){
+   const files=e.dataTransfer?.files;
+   if(!files?.length)return fail('Drop a PDF file from your computer or use Choose PDF.');
+   start(files);
+ }
 });
 function progress(title,detail,value){
  $('busyTitle').textContent=title;$('progressText').textContent=detail;

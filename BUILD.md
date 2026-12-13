@@ -22,3 +22,7 @@ Open dist/Traceform.html locally. The build bundles the dependencies, model and 
 - src/app.js handles file selection, review, cancellation, reset and downloads. Patient text is rendered as text, never as HTML.
 
 Unit tests use synthetic records. Keep real records, page crops, exports and logs outside the source tree. For integration testing use approved, de-identified fixtures on an isolated device. Check invalid input, multiple chart continuations, both narrative columns, a missing comments section, overlapping values and a change in the white print margins. Reopen generated files with an independent reader. Check network activity with external connectivity disabled.
+
+### First-use regression tests
+
+After rebuilding, refresh the archive with `zip -j Traceform-offline.zip dist/Traceform.html README.md`. With Python Playwright and Chromium available, run `python3 tests/intake.py`. Each test loads the HTML from the packaged ZIP into a fresh offline browser context. The first interaction must reach file validation without touching the output checkboxes.
