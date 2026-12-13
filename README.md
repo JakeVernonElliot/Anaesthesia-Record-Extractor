@@ -57,7 +57,9 @@ Zoom in and check the chart against the original, especially the times and value
 
 Boxes use pixel coordinates from the upper left in the order left, top, right, bottom. Page numbers start at 1. Missing or empty data never imply a negative finding or zero. Chart times are rounded to minutes using the printed quarter-hour grid. Times can cross midnight. Reconcile dates before joining observations. Review units before pooling records.
 
-**Revision-summary.md** is readable in a plain text editor. The summary groups recognised events by stage. The induction section separately lists chart marks from 10 minutes before to 5 minutes after a recognised induction timestamp. This is a reading aid, not evidence of why a drug was given. Ventilation ranges summarise recognised chart readings. They may include artefacts and do not establish prescribed settings.
+**Revision-summary.md** separates operation details from the preop assessment and groups findings by body system. It omits the PowerNote review, surgical sign-in, risk and plan discussions, the intraoperative events section and app review prompts. Clinical comments remain separate. These changes affect the summary only.
+
+Maintenance lists each gas or infusion row separately. Medications are ordered by first recorded dose. Repeated doses appear with their times after the recorded total. For infusions without timed doses, the first detected strip determines sort order only. Untimed entries follow timed entries. The induction list covers the ten minutes before through five minutes after the recorded induction time. Proximity does not establish the reason for a dose. Ventilation ranges reflect recognised chart readings and can include artefacts. Review the notes against the printout before saving.
 
 ## Limitations
 

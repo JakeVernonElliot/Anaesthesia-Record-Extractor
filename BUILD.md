@@ -17,7 +17,7 @@ Open dist/Traceform.html locally. The build bundles the dependencies, model and 
 - src/render.js uses PDF.js to render visible pages and trim margins. It uses image geometry to recover the print frame, without reading past visible redactions.
 - src/ocr.js and src/worker.js run Tesseract in a disposable worker.
 - src/analyse.js, src/numbers.js and src/graph.js recognise the form, digit masks, time grid, coloured strips and plotted observations.
-- src/record.js joins continuation rows and creates the research object and Markdown.
+- src/record.js joins continuation rows and creates the research object. src/summary.js formats the editable Markdown from that object without changing the research data.
 - src/chart.js isolates chart pixels and text, removes printer margins and aligns continuation pages to a common time scale.
 - src/pdf.js follows coloured ink boundaries into filled paths and places searchable text on a single sheet.
 - src/reconstruct.js lays out timed readings, bars and estimated observations from structured data and clock geometry. src/drawing.js emits visible PDF text and vector primitives using the same PDF container writer.

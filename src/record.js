@@ -1,5 +1,5 @@
-const textOnly=s=>String(s??'').replace(/[<>[\]!*_~`\\]/g,'\\$&').replace(/[\r\n]/g,' ');
-const mins=s=>s&&/^\d\d:\d\d$/.test(s)?+s.slice(0,2)*60+(+s.slice(-2)):null;
+export {summary} from './summary.js';
+
 // Constrain common OCR substitutions to known form labels and fixed options.
 // Keep the original line in pages[].lines, and flag each changed field.
 function normalise(action,field,value){
@@ -66,66 +66,4 @@ export function assemble(pages){
    procedure:chart?.procedure??null,header:chart?.header||[],caseTimes:pages.flatMap(p=>p.caseTimes),personnel:pages.flatMap(p=>p.staff),
    actions,comments,...groups,plots:pages.filter(p=>p.graph).map(p=>({page:p.page,...p.graph})),warnings,
    pages:pages.map(({graph,rows,notes,...source})=>source)};
-}
-
-export function summary(record){
- const {header,actions,comments,medications,monitors,gases,intake,procedure}=record;
- const out=['# Anaesthetic record · revision notes','','Draft from local OCR. Check against the original, especially doses, units and times. This describes recorded events and does not recommend care.'];
- const add=s=>out.push('- '+textOnly(s));
- const section=s=>out.push('','## '+s,'');
- const field=name=>header.find(a=>a.field===name)?.value;
- function events(re){
-   const chosen=actions.filter(a=>re.test(a.action));
-   for(const e of chosen){
-     add([e.time,e.action].filter(Boolean).join('  ')+ ' (p. '+e.page+')');
-     const grouped=new Map();
-     for(const f of e.fields){
-       const key=f.field||'Notes';
-       if(!grouped.has(key))grouped.set(key,[]);
-       grouped.get(key).push(f.value);
-     }
-     for(const [key,values] of grouped)out.push('  - '+textOnly(key+' — '+values.join(', ')));
-   }
-   if(!chosen.length)add('No matching entry recognised. Check source.');
- }
- section('Pre-operative assessment and plan');
- if(procedure)add(procedure);
- for(const key of ['Anaesthesia type','ASA class','Pre-op diagnosis','Reason for admission','Allergies'])if(field(key))add(key+' — '+field(key).replace(/^No Known Allerqies$/,'No Known Allergies'));
- events(/pre.?induction|assessment|pre.?op|consent/i);
- section('Induction');
- events(/^induction|preoxygenation/i);
- const induction=mins(actions.find(a=>/^induction/i.test(a.action))?.time);
- const near=[];
- for(const m of medications)for(const dose of m.readings){
-   const t=mins(dose.time);
-   if(induction==null||t==null)continue;
-   const delta=(t-induction+2160)%1440-720;
-   if(delta>=-10&&delta<=5)near.push([dose.time,m.name,dose.value,m.unit||'unit unclear','(p. '+dose.page+', verify)'].join(' '));
- }
- if(near.length){out.push('','Chart marks from 10 minutes before to 5 minutes after recorded induction. Timing alone does not establish the indication.','');near.forEach(add)}
- section('Airway and ventilation');
- events(/airway|intubat|ventilation|laryngo/i);
- for(const r of monitors.filter(a=>/peep|pip|pmean|rr mech|tvexp|mvexp|ratio|mvspont|fi sev/i.test(a.name))){
-   const nums=r.readings.map(v=>v.value).filter(Number.isFinite);
-   if(nums.length)add(r.name+' — '+(Math.min(...nums)===Math.max(...nums)?Math.min(...nums):Math.min(...nums)+' to '+Math.max(...nums))+' '+(r.unit||'')+' ('+nums.length+' chart readings)');
- }
- section('Maintenance, medication and fluids');
- if(gases.length)add('Gas and infusion rows — '+gases.map(a=>a.name).filter(Boolean).join(', ')+'. Check continuous traces on the chart.');
- for(const gas of gases.filter(g=>/TCI/i.test(g.name)&&g.readings.length)){
-   add(gas.name+' · printed labels '+gas.readings.map(c=>c.text).join(', ')+' '+(gas.unit||'')+' · verify on chart');
- }
- for(const m of [...medications,...intake]){
-   const qty=m.amount==null?'total unclear':m.amount+' '+(m.unit||'unit unclear');
-   const rates=m.strips.flatMap(s=>s.barLabels||[]).filter(b=>b.unit).map(b=>b.text+' '+b.unit);
-   const marks=m.readings.map(v=>(v.time||'time unclear')+' ~ '+v.value+' '+(m.unit||'')).join(', ');
-   add([m.name||'Unrecognised row',qty,marks,rates.length?'Rate labels '+[...new Set(rates)].join(', '):'',m.requiresReview?'verify against chart':''].filter(Boolean).join(' · '));
- }
- if(!medications.length&&!intake.length)add('No medication or fluid rows recognised.');
- section('Intraoperative events');
- events(/surgery|knife|position|peripheral|warming|eyes|prophylaxis|tube|block|line|access/i);
- section('Emergence and recovery');
- events(/emergence|extubat|stop.*anaest|anaest.*stop|recovery|post.?op|handover/i);
- if(comments.length){section('Recorded comments');comments.forEach(c=>add(c.text))}
- if(record.pages.some(p=>p.kind==='Other')){section('Unclassified pages');add('Check the unclassified source pages and raw OCR in the research file.')}
- return out.join('\n')+'\n';
 }
