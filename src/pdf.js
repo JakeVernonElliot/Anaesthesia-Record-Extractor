@@ -62,7 +62,7 @@ function textLayer(lines){
  }
  return out+'ET\n';
 }
-function stream(content){
+export function stream(content){
  const deflated=zlibSync(strToU8(content),{level:6});
  return ['<< /Length '+deflated.length+' /Filter /FlateDecode >>\nstream\n',deflated,'\nendstream'];
 }
@@ -116,11 +116,18 @@ export function onePage(panels){
    contents.push(panel.stream,stream('Q\n'));
  }
  contents.push(stream('q '+fmt(scale)+' 0 0 -'+fmt(scale)+' 0 '+H+' cm\n'+furniture(placed,width,height)+'Q\n'));
+ return pdfSheet(W,H,contents);
+}
+
+// Both renderers share the PDF container, but supply independent drawing commands.
+export function pdfSheet(W,H,contents,fonts={F:'Helvetica'}){
+ const resources=Object.entries(fonts);
+ const refs=resources.map(([key],i)=>'/'+key+' '+(4+i)+' 0 R').join(' ');
  const objects=[
  ['<< /Type /Catalog /Pages 2 0 R >>'],
  ['<< /Type /Pages /Count 1 /Kids [3 0 R] >>'],
- ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F 4 0 R >> >> /Contents ['+contents.map((_,i)=>(i+5)+' 0 R').join(' ')+'] >>'],
- ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'],
+ ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << '+refs+' >> >> /Contents ['+contents.map((_,i)=>(i+4+resources.length)+' 0 R').join(' ')+'] >>'],
+ ...resources.map(([,font])=>['<< /Type /Font /Subtype /Type1 /BaseFont /'+font+' /Encoding /WinAnsiEncoding >>']),
  ...contents
  ];
  const chunks=[],offsets=[];let size=0;

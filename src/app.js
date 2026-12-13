@@ -1,14 +1,15 @@
 import {getDocument} from 'pdfjs-dist/build/pdf.mjs';
 import {WorkerMessageHandler} from 'pdfjs-dist/build/pdf.worker.mjs';
 import {zipSync,strToU8} from 'fflate';
-import {createIcons,Activity,Folder,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X} from 'lucide';
+import {createIcons,Activity,Folder,ChartLine,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X} from 'lucide';
 import {renderPage} from './render.js';
 
 globalThis.pdfjsWorker={WorkerMessageHandler};
-createIcons({icons:{Activity,Folder,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X}});
+createIcons({icons:{Activity,Folder,ChartLine,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X}});
 const $=id=>document.getElementById(id);
 const checks=[...document.querySelectorAll('label input')];
-const names={pdf:'Compiled-record.pdf',json:'Research-data.json',md:'Revision-summary.md'};
+const names={pdf:'Compiled-record.pdf',chart:'Reconstructed-chart.pdf',json:'Research-data.json',md:'Revision-summary.md'};
+const labels={pdf:'compiled PDF',chart:'reconstructed PDF',md:'MD',json:'JSON'};
 const workerURL=URL.createObjectURL(new Blob([WORKER_CODE],{type:'text/javascript'}));
 let active=null,outputs,chosen,images=[];
 function reset(){
@@ -70,12 +71,13 @@ async function start(files){
    const doc=await task.promise;
    if(active!==job)return;
    const worker=job.worker=new Worker(workerURL);
+   const formats={vector:chosen.includes('pdf'),rebuilt:chosen.includes('chart')};
    let n=0;
    const next=async()=>{
      if(active!==job)return;
      if(n===doc.numPages){
        progress('Preparing exports','Assembling the selected files',.99);
-       worker.postMessage({end:true,vector:chosen.includes('pdf')});return;
+       worker.postMessage({end:true,...formats});return;
      }
      n++;
      const page=await doc.getPage(n);
@@ -87,7 +89,7 @@ async function start(files){
      canvas.getContext('2d').putImageData(img,0,0);
      images.push(canvas.toDataURL('image/png'));
      progress('Recognising text','Page '+n+' of '+doc.numPages,(n-.85)/doc.numPages);
-     worker.postMessage({img,n,vector:chosen.includes('pdf')},[img.data.buffer]);
+     worker.postMessage({img,n,...formats},[img.data.buffer]);
    };
    worker.onerror=()=>{if(active===job)fail('The local OCR engine could not run. Open the file in a current desktop Chrome or Edge browser.')};
    worker.onmessage=async({data:m})=>{
@@ -96,10 +98,10 @@ async function start(files){
        if(m.error)return fail(m.error);
        if(m.stage)return progress(m.stage,'Page '+n+' of '+doc.numPages,(n-.22)/doc.numPages);
        if(m.done)return await next();
-       if(m.pdfError){
-         chosen=chosen.filter(k=>k!=='pdf');
-         if(!chosen.length)return fail('PDF unavailable. '+m.pdfError);
-       }
+       const unavailable=chosen.filter(k=>m.errors[k]);
+       m.pdfError=unavailable.map(k=>'Could not create the '+labels[k]+'. '+m.errors[k]).join(' ');
+       chosen=chosen.filter(k=>!m.errors[k]);
+       if(!chosen.length)return fail(m.pdfError);
        worker.terminate();task.destroy();outputs=m;showResults();active=null;
      }catch{fail('Could not finish this record. Check the PDF and available memory.')}
    };
@@ -109,13 +111,13 @@ async function start(files){
 function bytes(key){
  if(key==='md')return strToU8($('notes').value);
  if(key==='json')return strToU8(JSON.stringify({...outputs.record,sourcePagesPNG:images},null,2));
- return outputs.pdf;
+ return outputs[key];
 }
 function download(key){
  const archive=!key&&chosen.length>1;
  key=key||chosen[0];
  const data=archive?zipSync(Object.fromEntries(chosen.map(k=>[names[k],bytes(k)])),{level:1}):bytes(key);
- const url=URL.createObjectURL(new Blob([data],{type:archive?'application/zip':({pdf:'application/pdf',md:'text/markdown',json:'application/json'})[key]}));
+ const url=URL.createObjectURL(new Blob([data],{type:archive?'application/zip':({pdf:'application/pdf',chart:'application/pdf',md:'text/markdown',json:'application/json'})[key]}));
  const a=document.createElement('a');a.href=url;a.download=archive?'Traceform-record.zip':names[key];a.click();
  setTimeout(()=>URL.revokeObjectURL(url),15000);
 }
@@ -123,12 +125,12 @@ $('save').onclick=()=>download();
 function showResults(){
  const r=outputs.record;
  $('pdfError').hidden=!outputs.pdfError;
- $('pdfError').textContent=outputs.pdfError?'PDF unavailable. '+outputs.pdfError+' You can still save the other selected files.':'';
+ $('pdfError').textContent=outputs.pdfError?outputs.pdfError+' You can still save the other selected files.':'';
  document.body.classList.add('ready');$('home').hidden=true;$('results').hidden=false;
  $('stats').textContent=[r.pages.length+(r.pages.length===1?' page':' pages'),r.medications.length+' medication rows',r.monitors.reduce((n,m)=>n+m.readings.length,0)+' monitor readings',r.actions.length+' actions'].join('  ·  ');
- $('save').lastChild.textContent=chosen.length>1?'Save all as ZIP':'Save '+chosen[0].toUpperCase();
+ $('save').lastChild.textContent=chosen.length>1?'Save all as ZIP':'Save '+labels[chosen[0]];
  if(chosen.length>1)for(const k of chosen){
-   const b=document.createElement('button');b.textContent='Save '+k.toUpperCase();b.onclick=()=>download(k);$('individual').append(b)
+   const b=document.createElement('button');b.textContent='Save '+labels[k];b.onclick=()=>download(k);$('individual').append(b)
  }
  $('warnings').hidden=!r.warnings.length;$('warnings').querySelector('summary').textContent='Items to check ('+r.warnings.length+')';
  for(const w of r.warnings){

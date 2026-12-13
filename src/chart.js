@@ -26,16 +26,24 @@ function frame(p,reader){
  return {top,start,right};
 }
 
-export function chartPanel(p,reader){
+export function chartGeometry(p,reader){
  if(p.kind!=='Chart'||!p.axis)return null;
- const {w,h,data,gray}=reader;
+ const {h}=reader;
  const {top,start,right}=frame(p,reader);
- const height=h-top,width=right;
- const pixels=new Uint8ClampedArray(width*height*4);
+ const height=h-top;
  const bands=p.sections.map(s=>({name:s.section,y:s.box[1]-top}));
  const rebuildBands=bands.every(b=>labelAreas.has(b.name));
  const rebuildClock=p.axis.start!=null&&p.axis.spacing>0;
  const plotStart=p.labelled?p.left+1:start;
+ return {page:p.page,top,bands,start,right,height,plotStart,axis:p.axis,
+   rebuildBands,rebuildClock,graphTop:p.graphTop-top,labelled:p.labelled};
+}
+
+export function chartPanel(p,reader,geometry=chartGeometry(p,reader)){
+ if(!geometry)return null;
+ const {w,h,data,gray}=reader;
+ const {top,start,right,height,plotStart,bands,rebuildBands,rebuildClock}=geometry;
+ const width=right,pixels=new Uint8ClampedArray(width*height*4);
  for(let y=top;y<h;y++){
    const source=y*w;
    const row=(y-top)*width;
@@ -80,8 +88,7 @@ export function chartPanel(p,reader){
    if(split)lines.push({text:'Total',box:[split+23,3,split+62,17]});
  }
  const ticks=rebuildClock?p.axis.lines.map((x,i)=>({x,text:clock(p.axis.start+15*i)})):[];
- return {image:{width,height,data:pixels},lines,bands,start,right,height,plotStart,
-   axis:p.axis,ticks,rebuildBands,rebuildClock,graphTop:p.graphTop-top,labelled:p.labelled};
+ return {...geometry,image:{width,height,data:pixels},lines,ticks};
 }
 
 export function positionPanels(panels){

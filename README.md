@@ -1,6 +1,6 @@
 # Traceform
 
-Traceform converts an image-only SH Anaesthesia Record printout into a searchable single-page PDF, a JSON research file and editable Markdown notes. It runs on your computer. The supplied app includes the English OCR model, PDF reader, fonts and export code.
+Traceform converts an image-only SH Anaesthesia Record printout into two independently selectable single-page PDFs, a JSON research file and editable Markdown notes. It runs on your computer. The supplied app includes the English OCR model, PDF reader, fonts and export code.
 
 [Download the offline app](https://github.com/JakeVernonElliot/Anaesthesia-Record-Extractor/raw/refs/heads/main/Traceform-offline.zip) · [Build from source](BUILD.md)
 
@@ -8,7 +8,7 @@ Traceform converts an image-only SH Anaesthesia Record printout into a searchabl
 
 1. Extract the ZIP into a local folder. Use a current desktop version of Google Chrome or Microsoft Edge with WebAssembly enabled.
 2. Disconnect from networks for sensitive work. Double-click **Traceform.html**, or use **Open file** in the browser. No install, server, account or internet connection is required.
-3. Select your outputs. Drop **one unlocked PDF for one case** into the window or click **Choose PDF**. Keep the pages upright, in the original print order, including the first chart page with row labels.
+3. Select your outputs. Tick **Reconstructed chart** to create the optional data-based PDF. You can select it alone or alongside **Compiled record**. Drop **one unlocked PDF for one case** into the window or click **Choose PDF**. Keep the pages upright, in the original print order, including the first chart page with row labels.
 4. After processing, compare the source and results. Click the source to zoom. Use the page selector to move between pages and the category selector to check individual records. **Items to check** highlights some problems. It cannot detect every error.
 5. Edit the revision notes if needed. Edits affect only the Markdown file. Save individual files or choose **Save all as ZIP**. Use **New record** to clear the current view and start again.
 
@@ -21,11 +21,17 @@ Traceform converts an image-only SH Anaesthesia Record printout into a searchabl
 
 ## Read the outputs
 
-**Compiled-record.pdf** is one searchable, custom-width chart. It keeps the clock row, names and totals, medications, gases, intake, monitors, plots, legend and case times. The record header, personnel, actions and comments are omitted from both the visible chart and the searchable text. This change applies only to the PDF.
+**Compiled-record.pdf** is one searchable, custom-width chart. It keeps the clock row, names and totals, medications, gases, intake, monitors, plots, legend and case times. The record header, personnel, actions and comments are omitted from both the visible chart and the searchable text. Both PDFs omit these sections. The JSON and Markdown exports retain their original scope.
 
 Traceform removes the printer margins between chart pages and aligns the time columns to the same quarter-hour scale. It does not fill gaps in the recorded observations. If the app cannot locate a labelled chart or detects mismatched chart rows or times, it reports a PDF error. You can still save the other selected files.
 
 Zoom in and check the chart against the original, especially the times and values near each join. The PDF uses traced vector outlines, searchable OCR text and reconstructed headings and clock labels where recognised. Tracing cannot recover detail lost during printing. Fine strokes and colours may change, and OCR can misread values.
+
+**Reconstructed-chart.pdf** is an optional, newly typeset chart. The app draws the labels and readings as visible, selectable PDF text. It draws the grid, dose markers, bars and observations as vector graphics using the extracted data. It includes no source images, traced lettering or hidden OCR layer. The time scale is continuous across pages. Reconstruction requires a readable clock and matching, recognised sections on each chart page.
+
+- Compare this chart with the original printout. Recognition can omit or misread values, including unmarked ones. A star flags some uncertain results. Conflicting totals are marked **Check**. Blank cells do not imply zero.
+- Orange bars represent detected portions of printed strips. Overlapping labels can leave bars without a numeric value. Breaks can result from printed text. Labels can repeat on continuation pages, so do not add them together.
+- Event times are estimated from the grid. Graph values are approximate. Red dots can mix heart rate, pulse and pressure. Check the plot, doses, units and case times against the original before use.
 
 **Research-data.json** is one JSON object per case. The following fields are useful for analysis.
 
