@@ -21,6 +21,7 @@ Open dist/Traceform.html locally. The build bundles the dependencies, model and 
 - src/chart.js isolates chart pixels and text, removes printer margins and aligns continuation pages to a common time scale.
 - src/pdf.js follows coloured ink boundaries into filled paths and places searchable text on a single sheet.
 - src/reconstruct.js lays out timed readings, bars and estimated observations from structured data and clock geometry. src/drawing.js emits visible PDF text and vector primitives using the same PDF container writer.
+- src/csv.js detects anaesthesia times and builds the sparse minute table from the structured record. Only the CSV uses the editable case times on the review screen.
 - src/app.js handles file selection, review, cancellation, reset and downloads. Patient text is rendered as text, never as HTML.
 
 Unit tests use synthetic records. Keep real records, page crops, exports and logs outside the source tree. For integration testing use approved, de-identified fixtures on an isolated device. Check invalid input, multiple chart continuations, both narrative columns, a missing comments section, overlapping values and a change in the white print margins. Reopen generated files with an independent reader. Check network activity with external connectivity disabled.

@@ -39,7 +39,7 @@ label+label{border-top:1px solid #dfe5ef}
 label:hover{background:#f8fbff}
 .tile{width:54px;height:54px;border-radius:12px;justify-content:center;flex-shrink:0}
 .tile svg{width:33px;height:33px;stroke-width:1.8}
-.sky{background:#e3f2ff;color:#126cc4}.coral{background:#ffe9e6;color:#ef5548}.teal{background:#dbf6f6;color:#009e9f}.iris{background:#e5eaff;color:#4c6dff}
+.mint{background:#dff7e9;color:#158050}.sky{background:#e3f2ff;color:#126cc4}.coral{background:#ffe9e6;color:#ef5548}.teal{background:#dbf6f6;color:#009e9f}.iris{background:#e5eaff;color:#4c6dff}
 b{gap:12px;font-weight:715;color:#090f20;font-size:19px;letter-spacing:-.4px;margin-bottom:1px}
 small{border-radius:12px;background:#e8ecf2;color:#414d62;font-size:13px;font-weight:580;letter-spacing:0;padding:2px 11px}
 input{margin-left:auto;flex-shrink:0;accent-color:var(--blue);width:23px;height:23px;cursor:pointer}
@@ -90,3 +90,13 @@ select{min-width:0;max-width:100%;font-weight:580;padding:8px}
  b{font-size:22px}small{font-size:16px}
  input{width:28px;height:28px}.tile{width:63px;height:63px}.tile svg{width:38px;height:38px}
 }
+
+.csv{padding:15px 18px;margin-top:14px;font-size:14px;color:var(--muted)}
+.csvTimes{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:9px;color:#1b2a42}
+.csvTimes strong{font-size:16px;margin-right:6px}
+.csvTimes label,.csvTimes label:hover{font-size:14px;padding:0;min-height:0;background:none}
+.csvTimes input{width:auto;max-width:100%;min-width:0;height:auto;font:inherit;font-weight:600;margin:0 6px 0 0;border:1px solid #bdcde1;border-radius:6px;padding:6px;color:inherit}
+.csv p{line-height:1.55}
+#csvStatus{color:#155d49;font-weight:600}
+#csvStatus.invalid{color:#973e04}
+@media(max-width:650px){.csvTimes{display:grid;grid-template-columns:auto 1fr}.csvTimes strong,#csvStatus{grid-column:1/-1}}

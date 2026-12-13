@@ -20,26 +20,27 @@ function pdfStep(key,fn){
 }
 self.onmessage=async ({data:msg})=>{
  try {
-   const {vector,rebuilt}=msg;
+   const {vector,rebuilt,csv}=msg;
    if(msg.end){
      const record=assemble(pages);
      const pdf=vector?pdfStep('pdf',()=>onePage(panels)):null;
      const chart=rebuilt?pdfStep('chart',()=>reconstruct(record,geometry)):null;
-     postMessage({record,pdf,chart,errors,md:summary(record)},[pdf,chart].filter(Boolean).map(data=>data.buffer));
+     const bounds=csv?geometry.map(({page,plotStart,right})=>({page,plotStart,right})):[];
+     postMessage({record,pdf,chart,errors,bounds,md:summary(record)},[pdf,chart].filter(Boolean).map(data=>data.buffer));
      return;
    }
    const {img,n}=msg;
    const reader=pageReader(img,await engine);
    const p=analyse(reader,n);
    pages.push(p);
-   if((vector||rebuilt)&&p.kind==='Chart'){
+   if((vector||rebuilt||csv)&&p.kind==='Chart'){
      const frame=pdfStep('frame',()=>chartGeometry(p,reader));
      if(!frame){
        const reason=errors.frame||'A chart page has no time axis.';
        if(vector)errors.pdf=reason;
        if(rebuilt)errors.chart=reason;
      }else{
-       if(rebuilt)geometry.push(frame);
+       if(rebuilt||csv)geometry.push(frame);
        if(vector&&!errors.pdf){
          postMessage({stage:'Tracing the chart'});
          pdfStep('pdf',()=>panels.push(chartStream(chartPanel(p,reader,frame))));

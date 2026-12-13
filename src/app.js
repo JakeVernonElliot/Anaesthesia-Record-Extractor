@@ -1,21 +1,24 @@
 import {getDocument} from 'pdfjs-dist/build/pdf.mjs';
 import {WorkerMessageHandler} from 'pdfjs-dist/build/pdf.worker.mjs';
 import {zipSync,strToU8} from 'fflate';
-import {createIcons,Activity,Folder,ChartLine,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X} from 'lucide';
+import {createIcons,Activity,Folder,ChartLine,Table2,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X} from 'lucide';
+import {caseWindow,researchCSV} from './csv.js';
 import {renderPage} from './render.js';
 
 globalThis.pdfjsWorker={WorkerMessageHandler};
-createIcons({icons:{Activity,Folder,ChartLine,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X}});
+createIcons({icons:{Activity,Folder,ChartLine,Table2,FileText,Braces,NotepadText,LockKeyhole,ScanLine,CircleHelp,RotateCcw,TriangleAlert,Download,ZoomIn,X}});
 const $=id=>document.getElementById(id);
-const checks=[...document.querySelectorAll('label input')];
-const names={pdf:'Compiled-record.pdf',chart:'Reconstructed-chart.pdf',json:'Research-data.json',md:'Revision-summary.md'};
-const labels={pdf:'compiled PDF',chart:'reconstructed PDF',md:'MD',json:'JSON'};
+const checks=[...document.querySelectorAll('.list input')];
+const names={pdf:'Compiled-record.pdf',chart:'Reconstructed-chart.pdf',json:'Research-data.json',csv:'Research-data.csv',md:'Revision-summary.md'};
+const labels={pdf:'compiled PDF',chart:'reconstructed PDF',md:'MD',json:'JSON',csv:'CSV'};
 const workerURL=URL.createObjectURL(new Blob([WORKER_CODE],{type:'text/javascript'}));
 let active=null,outputs,chosen,images=[];
 function reset(){
  const old=active;active=null;
  old?.worker?.terminate();old?.task?.destroy().catch(()=>{});
  images=[];outputs=null;
+ $('csvStart').value=$('csvStop').value=$('csvStatus').textContent='';
+ $('csvOptions').hidden=true;$('save').disabled=false;
  $('source').removeAttribute('src');$('source').classList.remove('big');
  $('notes').value='';$('file').value='';$('error').hidden=true;
  for(const el of [$('entries'),$('page'),$('category'),$('warnings').querySelector('ul'),$('individual')])el.replaceChildren();
@@ -71,7 +74,7 @@ async function start(files){
    const doc=await task.promise;
    if(active!==job)return;
    const worker=job.worker=new Worker(workerURL);
-   const formats={vector:chosen.includes('pdf'),rebuilt:chosen.includes('chart')};
+   const formats={vector:chosen.includes('pdf'),rebuilt:chosen.includes('chart'),csv:chosen.includes('csv')};
    let n=0;
    const next=async()=>{
      if(active!==job)return;
@@ -113,11 +116,28 @@ function bytes(key){
  if(key==='json')return strToU8(JSON.stringify({...outputs.record,sourcePagesPNG:images},null,2));
  return outputs[key];
 }
+function updateCSV(){
+ const start=$('csvStart').value,stop=$('csvStop').value;
+ const csv=researchCSV(outputs.record,{start,stop},outputs.bounds);
+ const values=n=>n+' value'+(n===1?'':'s');
+ const message=[csv.overnight?'Overnight':'','Minutes 0–'+csv.duration,
+   csv.untimed?values(csv.untimed)+' without a time omitted':'',
+   csv.outside?values(csv.outside)+' outside the case omitted':'',
+   csv.repeated?values(csv.repeated)+' on extra rows':''
+ ].filter(Boolean).join('  ·  ');
+ $('csvStatus').textContent=csv.error||message;
+ $('csvStatus').classList.toggle('invalid',!!csv.error);
+ outputs.csv=csv.error?null:strToU8(csv.text);
+ $('save').disabled=!!csv.error;
+ const individual=$('saveCSV');
+ if(individual)individual.disabled=!!csv.error;
+}
+$('csvStart').oninput=$('csvStop').oninput=updateCSV;
 function download(key){
  const archive=!key&&chosen.length>1;
  key=key||chosen[0];
  const data=archive?zipSync(Object.fromEntries(chosen.map(k=>[names[k],bytes(k)])),{level:1}):bytes(key);
- const url=URL.createObjectURL(new Blob([data],{type:archive?'application/zip':({pdf:'application/pdf',chart:'application/pdf',md:'text/markdown',json:'application/json'})[key]}));
+ const url=URL.createObjectURL(new Blob([data],{type:archive?'application/zip':({pdf:'application/pdf',chart:'application/pdf',csv:'text/csv;charset=utf-8',md:'text/markdown',json:'application/json'})[key]}));
  const a=document.createElement('a');a.href=url;a.download=archive?'Traceform-record.zip':names[key];a.click();
  setTimeout(()=>URL.revokeObjectURL(url),15000);
 }
@@ -130,7 +150,13 @@ function showResults(){
  $('stats').textContent=[r.pages.length+(r.pages.length===1?' page':' pages'),r.medications.length+' medication rows',r.monitors.reduce((n,m)=>n+m.readings.length,0)+' monitor readings',r.actions.length+' actions'].join('  ·  ');
  $('save').lastChild.textContent=chosen.length>1?'Save all as ZIP':'Save '+labels[chosen[0]];
  if(chosen.length>1)for(const k of chosen){
-   const b=document.createElement('button');b.textContent='Save '+labels[k];b.onclick=()=>download(k);$('individual').append(b)
+   const b=document.createElement('button');if(k==='csv')b.id='saveCSV';b.textContent='Save '+labels[k];b.onclick=()=>download(k);$('individual').append(b)
+ }
+ if(chosen.includes('csv')){
+   const {start,stop}=caseWindow(r);
+   $('csvOptions').hidden=false;
+   $('csvStart').value=start;$('csvStop').value=stop;
+   updateCSV();
  }
  $('warnings').hidden=!r.warnings.length;$('warnings').querySelector('summary').textContent='Items to check ('+r.warnings.length+')';
  for(const w of r.warnings){

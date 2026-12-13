@@ -1,6 +1,6 @@
 # Traceform
 
-Traceform converts an image-only SH Anaesthesia Record printout into two independently selectable single-page PDFs, a JSON research file and editable Markdown notes. It runs on your computer. The supplied app includes the English OCR model, PDF reader, fonts and export code.
+Traceform converts an image-only SH Anaesthesia Record printout into two independently selectable single-page PDFs, JSON and CSV research files and editable Markdown notes. It runs on your computer. The supplied app includes the English OCR model, PDF reader, fonts and export code.
 
 [Download the offline app](https://github.com/JakeVernonElliot/Anaesthesia-Record-Extractor/raw/refs/heads/main/Traceform-offline.zip) · [Build from source](BUILD.md)
 
@@ -8,8 +8,8 @@ Traceform converts an image-only SH Anaesthesia Record printout into two indepen
 
 1. Extract the ZIP into a local folder. Use a current desktop version of Google Chrome or Microsoft Edge with WebAssembly enabled.
 2. Disconnect from networks for sensitive work. Double-click **Traceform.html**, or use **Open file** in the browser. No install, server, account or internet connection is required.
-3. Select your outputs. Tick **Reconstructed chart** to create the optional data-based PDF. You can select it alone or alongside **Compiled record**. Drop **one unlocked PDF for one case** into the window or click **Choose PDF**. Keep the pages upright, in the original print order, including the first chart page with row labels.
-4. After processing, compare the source and results. Click the source to zoom. Use the page selector to move between pages and the category selector to check individual records. **Items to check** highlights some problems. It cannot detect every error.
+3. Select your outputs. Tick **Research data (CSV)** for a minute-by-minute table. Tick **Reconstructed chart** to create the optional data-based PDF. You can select it alone or alongside **Compiled record**. Drop **one unlocked PDF for one case** into the window or click **Choose PDF**. Keep the pages upright, in the original print order, including the first chart page with row labels.
+4. After processing, compare the source and results. For CSV, verify the anaesthesia start and stop. You can correct these times without changing the other exports. Click the source to zoom. Use the page selector to move between pages and the category selector to check individual records. **Items to check** highlights some problems. It cannot detect every error.
 5. Edit the revision notes if needed. Edits affect only the Markdown file. Save individual files or choose **Save all as ZIP**. Use **New record** to clear the current view and start again.
 
 ## Confidentiality
@@ -32,6 +32,14 @@ Zoom in and check the chart against the original, especially the times and value
 - Compare this chart with the original printout. Recognition can omit or misread values, including unmarked ones. A star flags some uncertain results. Conflicting totals are marked **Check**. Blank cells do not imply zero.
 - Orange bars represent detected portions of printed strips. Overlapping labels can leave bars without a numeric value. Breaks can result from printed text. Labels can repeat on continuation pages, so do not add them together.
 - Event times are estimated from the grid. Graph values are approximate. Red dots can mix heart rate, pulse and pressure. Check the plot, doses, units and case times against the original before use.
+
+**Research-data.csv** is an optional UTF-8 table for one case. The first columns are `variable` and `units`, followed by every elapsed minute from `0` through the anaesthesia stop, inclusive. For a 12:00 start, a 0.5 mg metaraminol bolus at 12:05 appears in the `metaraminol` row with units `mg` under `5` (column H). You can export the CSV alone or with the JSON.
+
+- The app uses the anaesthesia start and stop in Case Times or explicitly timed actions. Enter missing or conflicting times on the review screen. An earlier stop means the next day. Use CSV for cases under 24 hours. Check the displayed range before saving.
+- The table contains recognised timed doses, gas and infusion readings, intake, monitor and ventilator readings and plot estimates. A blank cell means no usable value was extracted for that minute. A recorded zero stays zero. Untimed totals and readings outside the selected range are excluded. Values are never carried forward or interpolated.
+- `[rate label]` and `[bar label]` use the position of printed text on the chart. These values can repeat across pages. Do not sum them or use their positions as administration or rate-change times.
+- `[estimate]` indicates an approximate reading from the graph. The mixed red trace can include heart rate, pulse and pressure. A blank unit means the variable is dimensionless or the unit could not be established. `Event -` rows use 1 for an explicitly timed action.
+- Additional values for the same variable, units and minute occupy numbered rows such as `[2]`. Check those rows for true repeats and OCR artefacts. The CSV does not contain source images, free-text notes or confidence scores. Check uncertain readings and overlapping gas labels against the original and JSON before analysis.
 
 **Research-data.json** is one JSON object per case. The following fields are useful for analysis.
 

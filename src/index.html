@@ -43,6 +43,7 @@
 <label><span class="tile coral"><i data-lucide="file-text"></i></span><span><b>Compiled record <small>PDF</small></b>A continuous, searchable tracing of the original chart.</span><input type="checkbox" value="pdf" checked></label>
 <label><span class="tile sky"><i data-lucide="chart-line"></i></span><span><b>Reconstructed chart <small>PDF</small></b>A new chart drawn from extracted data with selectable text and vector plots.</span><input type="checkbox" value="chart"></label>
 <label><span class="tile teal"><i data-lucide="braces"></i></span><span><b>Research data <small>JSON</small></b>Structured fields, observations, chart estimates and source images.</span><input type="checkbox" value="json" checked></label>
+<label><span class="tile mint"><i data-lucide="table-2"></i></span><span><b>Research data <small>CSV</small></b>One row per variable with units and a column for each minute of the case.</span><input type="checkbox" value="csv"></label>
 <label><span class="tile iris"><i data-lucide="notepad-text"></i></span><span><b>Revision summary <small>MD</small></b>A stage-by-stage summary of the recorded anaesthetic care.</span><input type="checkbox" value="md" checked></label>
 </div>
 </section>
@@ -51,6 +52,16 @@
 <p id="stats" class="sub"></p>
 <div class="notice"><i data-lucide="triangle-alert"></i><span>Verify all readings against the source. OCR and graph estimates can be wrong. Exports may contain identifying details.</span></div>
 <p id="pdfError" role="alert" class="notice" hidden></p>
+<section class="csv panel" id="csvOptions" aria-label="CSV timing" hidden>
+<div class="csvTimes">
+<strong>Research CSV</strong>
+<label for="csvStart">Anaesthesia start</label><input type="time" id="csvStart" autocomplete="off">
+<label for="csvStop">Stop</label><input type="time" id="csvStop" autocomplete="off">
+<span id="csvStatus" role="status"></span>
+</div>
+<p>Check these times against the record. Changes affect only the CSV. Blank cells indicate no recognised value.</p>
+<p>Plot values are estimates. Bar and rate labels use their printed positions, may repeat and do not establish administration times.</p>
+</section>
 <div class="flex actions"><button class="primary" id="save"><i data-lucide="download"></i>Save selected files</button><div id="individual"></div></div>
 <details id="warnings"><summary></summary><ul></ul></details>
 <div class="review">
@@ -71,8 +82,9 @@
 <h3>Process one case at a time</h3>
 <p>Select the files you want, then drop a PDF or use Choose PDF. Keep all pages in print order. Traceform recognises the SH Anaesthesia Record layout. Other layouts receive basic OCR only.</p>
 <h3>Check before use</h3>
-<p>Compare the results with the cropped source. Both PDFs join the chart pages and exclude the record header, personnel, actions and comments. The compiled PDF traces the printed shapes and adds a searchable text layer. Tracing can change small details. The research file includes the source images, extracted text and chart positions. Overlapping gas values may be unreadable. Chart times and graph readings are estimates.</p>
+<p>Compare the results with the cropped source. Both PDFs join the chart pages and exclude the record header, personnel, actions and comments. The compiled PDF traces the printed shapes and adds a searchable text layer. Tracing can change small details. The JSON file includes the source images, extracted text and chart positions. Overlapping gas values may be unreadable. Chart times and graph readings are estimates.</p>
 <p>Select <strong>Reconstructed chart</strong> for a separate PDF with selectable labels, values and redrawn plots. It can omit or misread data. Check starred values and compare all readings with the original. Blank cells do not mean zero.</p>
+<p>For <strong>Research data (CSV)</strong>, check the anaesthesia start and stop before saving. Minute 0 is the start. An earlier stop time means the next day. Use the CSV for cases under 24 hours. Cells contain recorded numbers or plot estimates, with gaps left blank. Numbered rows preserve multiple values in a minute. An event row uses 1 for an explicitly timed action. Check units and any conflicting readings against the source and JSON.</p>
 <p>The Markdown summary is an editable study aid. Changes to it affect only the MD export. This tool has not been clinically validated.</p>
 <h3>Keep records private</h3>
 <p>Open this file locally in a current desktop Chrome or Edge browser. No server, account or internet connection is needed. Use a trusted, extension-free browser offline. Save to a secure local folder outside cloud sync. Exports are unencrypted and may include identifiers.</p>
